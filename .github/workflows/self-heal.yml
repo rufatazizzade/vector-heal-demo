@@ -39,7 +39,7 @@ jobs:
 
       - name: Self-Heal Broken Locators with Vector
         if: steps.pw.outcome == 'failure'
-        uses: rufatazizzade/vector@v0.2.2
+        uses: rufatazizzade/vector@v0.3.0
         with:
           url: "http://127.0.0.1:4175/"
           log-file: "playwright.log"
