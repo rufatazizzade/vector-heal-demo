@@ -55,6 +55,7 @@ jobs:
         if: steps.pw.outcome == 'failure' && steps.pw_verify.outcome == 'success'
         uses: peter-evans/create-pull-request@v7
         with:
+          add-paths: "tests/**/*.spec.ts"
           commit-message: "fix(e2e): self-heal drifted Playwright locators via Vector"
           title: "chore(e2e): Vector auto-healed Playwright locator(s)"
           body: |
