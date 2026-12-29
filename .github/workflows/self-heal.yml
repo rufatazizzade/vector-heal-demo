@@ -1,0 +1,67 @@
+name: Self-Healing Playwright Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  test-and-heal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Start Checkout App
+        run: |
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory app >/tmp/app.log 2>&1 &
+          echo $! > /tmp/app.pid
+          sleep 1
+
+      - name: Run Playwright Tests
+        id: pw
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright test 2>&1 | tee playwright.log
+
+      - name: Self-Heal Broken Locators with Vector
+        if: steps.pw.outcome == 'failure'
+        uses: rufatazizzade/vector@v0.2.2
+        with:
+          url: "http://127.0.0.1:4175/"
+          log-file: "playwright.log"
+          apply: "true"
+          min-score: "0.25"
+
+      - name: Re-run Playwright Tests to Verify Fix
+        id: pw_verify
+        if: steps.pw.outcome == 'failure'
+        run: npx playwright test
+
+      - name: Open Self-Healed Pull Request
+        if: steps.pw.outcome == 'failure' && steps.pw_verify.outcome == 'success'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "fix(e2e): self-heal drifted Playwright locators via Vector"
+          title: "chore(e2e): Vector auto-healed Playwright locator(s)"
+          body: |
+            Vector detected failing Playwright selector(s) in CI, verified the replacement against the live app, and re-ran `npx playwright test` **green**.
+          branch: "vector/auto-heal-locators"
+          delete-branch: true
+
+      - name: Stop Checkout App
+        if: always()
+        run: kill "$(cat /tmp/app.pid)" >/dev/null 2>&1 || true

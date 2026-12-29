@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acme Checkout — Vector Self-Heal Demo</title>
+    <style>
+      :root {
+        --bg: #f5f5f7;
+        --surface: #ffffff;
+        --ink: #1d1d1f;
+        --muted: #6e6e73;
+        --border: #e5e5ea;
+        --blue: #0071e3;
+        --green-bg: #e8f5ec;
+        --green-ink: #1a7f37;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+      }
+      h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.03em; }
+      .sub { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+      .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+      label { font-size: 13px; font-weight: 500; }
+      input {
+        padding: 11px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 15px;
+      }
+      button {
+        width: 100%;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button:hover { background: #0066cc; }
+      .confirmation {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--green-bg);
+        color: var(--green-ink);
+        font-size: 13.5px;
+        font-weight: 500;
+        display: none;
+      }
+      .confirmation.is-visible { display: block; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Checkout</h1>
+      <p class="sub">Pro Plan · $19 / month</p>
+      <form id="checkout-form">
+        <div class="field">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" placeholder="alex@acme.dev" required />
+        </div>
+        <button type="submit" id="submit-btn">Continue to payment</button>
+      </form>
+      <div class="confirmation" id="confirmation" role="status">
+        Order confirmed — check your inbox for your receipt.
+      </div>
+    </main>
+    <script>
+      const form = document.getElementById("checkout-form");
+      const msg = document.getElementById("confirmation");
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("drift") === "1") {
+        document.querySelector('label[for="email"]').textContent = "Work email address";
+        document.getElementById("submit-btn").textContent = "Proceed to payment";
+      }
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        msg.classList.add("is-visible");
+      });
+    </script>
+  </body>
+</html>
